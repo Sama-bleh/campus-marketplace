@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const sql = require('./db');
+const authRoutes = require('./routes/auth');
 
 const app = express();
 app.use(cors());
@@ -19,4 +20,5 @@ app.get('/api/health/db', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+app.use('/api/auth', authRoutes);
 app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
