@@ -7,5 +7,8 @@ router.use(requireAuth, requireRole('admin')); // Both guards added: logged in A
 
 router.get('/reports', adminController.listReports);
 router.patch('/reports/:id', adminController.reviewReport);
+router.get('/users', adminController.listUsers);
+router.patch('/users/:id', adminController.setUserStatus);
+router.patch('/users/:id/status', adminController.setUserStatus);
 
 module.exports = router;
