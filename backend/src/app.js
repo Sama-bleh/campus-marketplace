@@ -4,6 +4,8 @@ const sql = require('./db');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const adminRoutes = require('./routes/admin');
+const requestRoutes = require('./routes/requests');
+const reportRoutes = require('./routes/reports');
 
 const app = express();
 app.use(cors());
@@ -29,5 +31,7 @@ app.get('/api/health/db', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/requests', requestRoutes);
+app.use('/api/reports', reportRoutes);
 
 module.exports = app; // let server.js (laptop) and lambda.js (AWS) use this app
