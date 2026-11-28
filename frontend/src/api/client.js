@@ -58,3 +58,16 @@ export const adminApi = {
   setUserStatus: (id, status, reason) =>
     apiRequest(`/api/admin/users/${id}/status`, { method: 'PATCH', body: { status, reason } }),
 };
+// Service C (Mostafa): requests, messages and reports
+export const requestsApi = {
+  create: (listingId, message) => apiRequest('/api/requests', { method: 'POST', body: { listingId, message } }),
+  list: (type, status) => apiRequest(`/api/requests?type=${type}${status ? `&status=${status}` : ''}`),
+  get: (id) => apiRequest(`/api/requests/${id}`),
+  setStatus: (id, status) => apiRequest(`/api/requests/${id}/status`, { method: 'PATCH', body: { status } }),
+  messages: (id) => apiRequest(`/api/requests/${id}/messages`),
+  sendMessage: (id, body) => apiRequest(`/api/requests/${id}/messages`, { method: 'POST', body: { body } }),
+};
+
+export const reportsApi = {
+  create: (listingId, reason, note) => apiRequest('/api/reports', { method: 'POST', body: { listingId, reason, note } }),
+};
