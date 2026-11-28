@@ -1,4 +1,4 @@
-// Remembers when each IP address sent requests, and blocks it after "max" requests in "windowMs".
+// Returns a middleware function that limits the number of requests from a single IP address within a given time window. If the limit is exceeded, it responds with a 429 status code and a Retry-After header.
 function rateLimit({ max, windowMs }) {
   const hits = new Map(); // ip -> list of request times
 
