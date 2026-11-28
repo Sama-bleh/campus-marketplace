@@ -4,7 +4,7 @@ function rateLimit({ max, windowMs }) {
 
   return (req, res, next) => {
     const now = Date.now();
-    const ip = req.ip;
+    const ip = req.headers['x-forwarded-for']?.split(',').pop().trim() || req.ip;
 
     // keep only the requests from the last windowMs (a "sliding window")
     const recent = (hits.get(ip) || []).filter((time) => now - time < windowMs);

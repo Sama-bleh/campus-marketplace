@@ -3,3 +3,4 @@ node_modules/
 backend/lambda.zip
 infra/*env*.json
 infra/.build/
+infra/lambda-env.json
