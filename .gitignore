@@ -1,2 +1,4 @@
 node_modules/
 .env
+backend/lambda.zip
+infra/lambda-env.json
