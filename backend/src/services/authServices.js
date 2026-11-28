@@ -64,4 +64,11 @@ async function login({ email, password }) {
   };
 }
 
-module.exports = { register, login };
+async function getProfile(userId) {
+  const rows = await sql`
+    SELECT id, name, email, phone, faculty, role, status, created_at
+    FROM users WHERE id = ${userId}`;
+  return rows[0];
+}
+
+module.exports = { register, login, getProfile };

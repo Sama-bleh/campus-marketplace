@@ -3,10 +3,12 @@ const express = require('express');
 const cors = require('cors');
 const sql = require('./db');
 const authRoutes = require('./routes/auth');
+const userRoutes = require('./routes/users');
 
 const app = express();
 app.use(cors());
 app.use(express.json()); // lets Express read JSON bodies
+app.use('/api/users', userRoutes);
 
 //async and await tell it to wait until neon answers before continuing
 app.get('/api/health/db', async (req, res) => {
