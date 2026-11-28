@@ -6,6 +6,7 @@ const userRoutes = require('./routes/users');
 const adminRoutes = require('./routes/admin');
 const requestRoutes = require('./routes/requests');
 const reportRoutes = require('./routes/reports');
+const listingRoutes = require('./routes/listings');
 
 const app = express();
 app.use(cors());
@@ -33,5 +34,6 @@ app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/requests', requestRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/listings', listingRoutes);
 
 module.exports = app; // let server.js (laptop) and lambda.js (AWS) use this app

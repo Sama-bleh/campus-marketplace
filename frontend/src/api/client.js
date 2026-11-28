@@ -68,6 +68,12 @@ export const requestsApi = {
   sendMessage: (id, body) => apiRequest(`/api/requests/${id}/messages`, { method: 'POST', body: { body } }),
 };
 
+// Integration: minimal read-only listings (stand-in for Service B)
+export const listingsApi = {
+  list: (q = '') => apiRequest(`/api/listings${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+  get: (id) => apiRequest(`/api/listings/${id}`),
+};
+
 export const reportsApi = {
   create: (listingId, reason, note) => apiRequest('/api/reports', { method: 'POST', body: { listingId, reason, note } }),
 };
