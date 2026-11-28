@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "zip": "bestzip lambda.zip src package.json node_modules"
   },
   "keywords": [],
   "author": "",
@@ -12,8 +13,14 @@
   "type": "commonjs",
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "serverless-http": "^4.0.0"
+  },
+  "devDependencies": {
+    "bestzip": "^4.0.4"
   }
 }
