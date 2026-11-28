@@ -83,4 +83,30 @@ async function updateProfile(userId, changes) {
   return rows[0];
 }
 
-module.exports = { register, login, getProfile, updateProfile };
+async function changePassword(userId, currentPassword, newPassword) {
+  const rows = await sql`SELECT password_hash FROM users WHERE id = ${userId}`;
+  const user = rows[0];
+
+  // 1. Check if the current password is correct
+  const currentOk = user ? await bcrypt.compare(currentPassword, user.password_hash) : false;
+  if (!currentOk) {
+    const err = new Error('Your current password is wrong.');
+    err.status = 401;
+    err.code = 'INVALID_CREDENTIALS';
+    throw err;
+  }
+
+  // 2. Check if the new password is different from the current one
+  if (await bcrypt.compare(newPassword, user.password_hash)) {
+    const err = new Error('The new password must be different from the current one.');
+    err.status = 409;
+    err.code = 'SAME_PASSWORD';
+    throw err;
+  }
+
+  // 3. Hash the new password and update it in the database
+  const newHash = await bcrypt.hash(newPassword, 10);
+  await sql`UPDATE users SET password_hash = ${newHash}, updated_at = now() WHERE id = ${userId}`;
+}
+
+module.exports = { register, login, getProfile, updateProfile, changePassword };

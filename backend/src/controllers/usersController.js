@@ -41,4 +41,28 @@ async function updateMe(req, res) {
   }
 }
 
-module.exports = { getMe, updateMe };
+async function changePassword(req, res) {
+  const { currentPassword, newPassword } = req.body || {};
+  const errors = {};
+  if (typeof currentPassword !== 'string' || !currentPassword) errors.currentPassword = 'Current password is required.';
+  if (typeof newPassword !== 'string' || newPassword.length < 8 ||
+      !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+    errors.newPassword = 'New password must be at least 8 characters with a letter and a number.';
+  }
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Some fields are invalid.', details: errors } });
+  }
+
+  try {
+    await authService.changePassword(req.user.id, currentPassword, newPassword);
+    return res.status(200).json({ message: 'Password changed successfully.' });
+  } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ error: { code: error.code, message: error.message } });
+    }
+    console.error(error);
+    return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong.' } });
+  }
+}
+
+module.exports = { getMe, updateMe, changePassword };
