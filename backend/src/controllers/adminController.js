@@ -21,7 +21,6 @@ async function reviewReport(req, res) {
   const { action, note } = req.body || {};
   const errors = {};
   if (!UUID.test(req.params.id)) errors.id = 'Report id must be a valid UUID.';
-  if (!['dismiss', 'hide', 'remove'].includes(action)) errors.action = 'action must be dismiss, hide or remove.';
   if (note !== undefined && (typeof note !== 'string' || note.length > 500)) errors.note = 'Note must be at most 500 characters.';
   if (!['dismiss', 'hide', 'remove', 'suspend'].includes(action)) errors.action = 'action must be dismiss, hide, remove or suspend.';
   if (Object.keys(errors).length > 0) {

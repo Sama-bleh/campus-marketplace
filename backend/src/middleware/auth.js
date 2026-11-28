@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const sql = require('../db');
+const verifyTurnstile = require('../middleware/turnstile');
 
 const fail = (res, status, code, message) => res.status(status).json({ error: { code, message } });
 
