@@ -1,4 +1,5 @@
 const sql = require('../db');
+const { publishEvent } = require('../utils/events');
 
 function httpError(status, code, message) {
   const err = new Error(message);
@@ -73,7 +74,17 @@ async function createReport({ listingId, reporterId, reason, note }) {
     autoHidden = hidden.length > 0;
   }
 
-  return { report: toReport(saved[0]), openReports, autoHidden };
+  const report = toReport(saved[0]);
+  await publishEvent('ReportCreated', {
+    reportId: report.id, listingId, reporterId, reason, openReports,
+  });
+  if (autoHidden) {
+    await publishEvent('ListingAutoHidden', {
+      listingId, sellerId: listing.seller_id, openReports, threshold, previousStatus: listing.status,
+    });
+  }
+
+  return { report, openReports, autoHidden };
 }
 
 module.exports = { createReport };

@@ -1,4 +1,5 @@
 const sql = require('../db');
+const { publishEvent } = require('../utils/events');
 
 // Small helper: make an error the controller can turn into a status code
 function httpError(status, code, message) {
@@ -88,7 +89,12 @@ async function createRequest({ listingId, buyerId, message }) {
   }
 
   if (rows.length === 0) throw await explainReserveFailure(listingId, buyerId);
-  return toRequest(rows[0]);
+  const created = toRequest(rows[0]);
+  await publishEvent('RequestCreated', {
+    requestId: created.id, listingId: created.listingId, buyerId: created.buyerId,
+    sellerId: created.sellerId, status: created.status,
+  });
+  return created;
 }
 
 const DETAIL_SELECT = `
@@ -162,6 +168,10 @@ async function changeStatus({ requestId, userId, newStatus }) {
     SELECT * FROM changed`;
 
   if (rows.length === 0) throw httpError(409, 'REQUEST_CHANGED', 'The request changed in the meantime. Reload and try again.');
+  await publishEvent('RequestStatusChanged', {
+    requestId, listingId: request.listingId, from: request.status, to: newStatus,
+    changedBy: userId, listingFreed: freeListing,
+  });
   return getRequestForUser(requestId, userId);
 }
 
@@ -194,7 +204,13 @@ async function sendMessage({ requestId, userId, body }) {
       UPDATE requests SET updated_at = now() WHERE id = ${requestId} RETURNING id
     )
     SELECT inserted.*, u.name AS sender_name FROM inserted JOIN users u ON u.id = inserted.sender_id`;
-  return toMessage(rows[0]);
+  const sent = toMessage(rows[0]);
+  // Only ids in the event, never the private message text
+  await publishEvent('MessageSent', {
+    messageId: sent.id, requestId, senderId: userId,
+    recipientId: userId === request.buyerId ? request.sellerId : request.buyerId,
+  });
+  return sent;
 }
 
 module.exports = {
