@@ -1,0 +1,196 @@
+### =====================================================================
+### Service C (Mostafa): Requests, Messaging and Reports - API tests
+### VS Code "REST Client" extension: click "Send Request" above each block,
+### TOP TO BOTTOM (later tests reuse tokens/ids saved by earlier ones).
+### Before running: backend on http://localhost:3000, and the listing below
+### must be AVAILABLE and owned by the seller account.
+### =====================================================================
+
+@base = http://localhost:3000/api
+@sellerEmail = seller.test@bue.edu.eg
+@buyerEmail = buyer.test@bue.edu.eg
+@password = Test12345
+@listingId = d68982ae-5259-44ee-96ee-63e6d82d83a0
+@sellerToken = {{seller.response.body.token}}
+@buyerToken = {{buyer.response.body.token}}
+@requestId = {{req.response.body.id}}
+
+### SETUP 1: log in as the seller
+# @name seller
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{sellerEmail}}", "password": "{{password}}" }
+
+### SETUP 2: log in as the buyer
+# @name buyer
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{buyerEmail}}", "password": "{{password}}" }
+
+
+
+### ---------- C1: send a request ----------
+
+### C01 no token -> 401
+POST {{base}}/requests
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}", "message": "Hi" }
+
+### C02 invalid listing id -> 400 VALIDATION_ERROR
+POST {{base}}/requests
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "listingId": "abc", "message": "Hi" }
+
+### C03 missing message -> 400 VALIDATION_ERROR
+POST {{base}}/requests
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}" }
+
+### C04 seller requests own listing -> 403 OWN_LISTING
+POST {{base}}/requests
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}", "message": "Mine" }
+
+### C05 listing that does not exist -> 404 LISTING_NOT_FOUND
+POST {{base}}/requests
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "listingId": "00000000-0000-0000-0000-000000000000", "message": "Hi" }
+
+### C06 buyer sends a request -> 201, listing becomes reserved
+# @name req
+POST {{base}}/requests
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}", "message": "Hi! Are the notes still available?" }
+
+
+### C07 same listing again -> 409 LISTING_RESERVED
+POST {{base}}/requests
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}", "message": "Again" }
+
+### ---------- C2/C3: list and view ----------
+
+### C08 buyer's sent requests -> 200
+GET {{base}}/requests?type=sent
+Authorization: Bearer {{buyerToken}}
+
+### C09 seller's received requests, only pending -> 200
+GET {{base}}/requests?type=received&status=pending
+Authorization: Bearer {{sellerToken}}
+
+### C10 wrong type -> 400
+GET {{base}}/requests?type=everything
+Authorization: Bearer {{buyerToken}}
+
+### C11 view one request -> 200
+GET {{base}}/requests/{{requestId}}
+Authorization: Bearer {{sellerToken}}
+
+### ---------- C4: status workflow ----------
+
+### C12 buyer tries to accept -> 403 ACTION_NOT_ALLOWED
+PATCH {{base}}/requests/{{requestId}}/status
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "status": "accepted" }
+
+### C13 unknown status -> 400
+PATCH {{base}}/requests/{{requestId}}/status
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{ "status": "approved" }
+
+### ---------- C5/C6: message thread ----------
+
+### C14 seller replies -> 201
+POST {{base}}/requests/{{requestId}}/messages
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{ "body": "Yes, we can meet at the library at 2pm." }
+
+### C15 empty message -> 400
+POST {{base}}/requests/{{requestId}}/messages
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "body": "   " }
+
+### C16 read the thread -> 200, oldest first
+GET {{base}}/requests/{{requestId}}/messages
+Authorization: Bearer {{buyerToken}}
+
+### C17 seller declines -> 200, listing back to available
+PATCH {{base}}/requests/{{requestId}}/status
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{ "status": "declined" }
+
+### C18 message after decline -> 409 THREAD_CLOSED
+POST {{base}}/requests/{{requestId}}/messages
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "body": "Why?" }
+
+### C19 decline again -> 409 INVALID_STATUS_CHANGE
+PATCH {{base}}/requests/{{requestId}}/status
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{ "status": "declined" }
+
+### ---------- C7: reports ----------
+
+### C20 invalid reason -> 400
+POST {{base}}/reports
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}", "reason": "ugly" }
+
+### C21 reason "other" without a note -> 400
+POST {{base}}/reports
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}", "reason": "other" }
+
+### C22 seller reports own listing -> 403 OWN_LISTING
+POST {{base}}/reports
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}", "reason": "scam" }
+
+### C23 buyer reports a listing -> 201 (or 409 ALREADY_REPORTED if this buyer already reported it)
+POST {{base}}/reports
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}", "reason": "scam", "note": "Price looks fake" }
+
+### C24 same report again -> 409 ALREADY_REPORTED
+POST {{base}}/reports
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{ "listingId": "{{listingId}}", "reason": "scam" }
