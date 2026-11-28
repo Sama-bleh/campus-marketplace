@@ -71,4 +71,16 @@ async function getProfile(userId) {
   return rows[0];
 }
 
-module.exports = { register, login, getProfile };
+async function updateProfile(userId, changes) {
+  const rows = await sql`
+    UPDATE users SET
+      name       = COALESCE(${changes.name ?? null}, name),
+      phone      = COALESCE(${changes.phone ?? null}, phone),
+      faculty    = COALESCE(${changes.faculty ?? null}, faculty),
+      updated_at = now()
+    WHERE id = ${userId}
+    RETURNING id, name, email, phone, faculty, role, status`;
+  return rows[0];
+}
+
+module.exports = { register, login, getProfile, updateProfile };
